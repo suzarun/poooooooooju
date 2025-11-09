@@ -1,207 +1,37 @@
-//Variables
-let mobile_media_query = window.matchMedia("(max-width: 400px)");
-let tablet_media_query = window.matchMedia(
-  "(min-width: 400px) and (max-width: 600px)"
-);
-const notes = document.querySelectorAll(".js-note");
+import { $, $$, el, get, set, buzz, burst, drag, fx, play, song, toast, wait, start } from './kit.js';
+import { options, letters } from './words.js';
+start(options);
 
-document.addEventListener("click", playAudio);
-function playAudio() {
-  const audio = document.querySelector("audio");
-  audio.play();
-  document.removeEventListener("click", playAudio);
+const stage = $('.stage'), msg = $('.msg'), seal = $('.seal'), papers = $('.papers'), tint = ['#fff8e6', '#ffe3e8', '#e2f1ff', '#fff3b8', '#e6f7dc'], seen = () => get('seen', []), esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const small = '<svg class="seen" viewBox="0 0 100 100" role="img" aria-label="read"><path d="M50 92C18 68 6 52 6 33 6 8 40 6 50 28 60 6 94 8 94 33c0 19-12 35-44 59Z" fill="#e0263f"/></svg>';
+
+$('.front').onclick = () => { stage.classList.add('over'); fx('paper'); buzz(12); msg.textContent = 'Pull the heart off.'; setTimeout(() => seal.focus({ preventScroll: true }), 900); };
+async function open() {
+  if (stage.classList.contains('open')) return; fx('pull'); buzz([10, 40, 16]); stage.classList.add('open'); song(true); msg.textContent = 'Five of them. Pull one out.'; await wait(300); fx('paper'); await wait(1500); stage.classList.add('ready'); $('.paper')?.focus({ preventScroll: true });
 }
-randomlySelectPoem();
-function randomlySelectPoem() {
-  const poems = [
-    [
-      "If I thought for just one moment that this would be my last breath,\nI'd tell you I'll love you forever, even beyond death.\nIf I thought for just one moment that your face would be the last I'd see,\nI'd take a million pictures and save them just for me.\n",
-      "If I thought for just one moment that your voice would be the last I'd hear,\nI'd listen attentively and promise not to shed a tear.\nIf I thought for just one moment that your touch would be the last I'd feel,\nI'd embrace you and know that this has all been real.<br>",
-      "If I thought for just one moment that my heart would beat its last beat,\nI'd thank the Lord for allowing us to meet.<br>",
-    ],
-    [
-      "i carry your heart with me(i carry it in\nmy heart)i am never without it(anywhere\ni go you go,my dear;and whatever is done\nby only me is your doing,my darling)",
-      "i fear\n no fate(for you are my fate,my sweet)i want\nno world(for beautiful you are my world,my true)\nand it’s you are whatever a moon has always meant\nand whatever a sun will always sing is you",
-      "here is the deepest secret nobody knows\n(here is the root of the root and the bud of the bud\nand the sky of the sky of a tree called life;which grows\nhigher than soul can hope or mind can hide)\nand this is the wonder that's keeping the stars apart\n\ni carry your heart(i carry it in my heart)",
-    ],
-    [
-      "Let me take care of your broken heart\nand show you how to fly.\nLet me hold you gently by the hand\nand kiss your tears goodbye.",
-      "Let me lead you to tomorrow's light\nand out of needless rain,\n'cause all I want right now\nis to see you smile again.",
-      "Let me sing you all the songs I wrote\n'til you sleep in my embrace,\nand I'll keep you safe and warm until\nthe sunlight strokes your face.",
-    ],
-    [
-      "No words could ever tell you,\nNo action could express\nThe way I feel about you.\nWith you, my life is blessed.\n",
-      "You're the light in my tunnel.\nYou are my pot of gold.\nYou are the strength that gets me through\nWhen despair has taken hold.",
-      "There's nothing I could ever say\nAnd nothing I could do\nTo let you know just how much\nLove is in my heart for you.",
-    ],
-    [
-      "I love you soooo much,\nMeri pooku Poojuu\nMeri pookie bear\nMeri Ms Universe,\n Meri Dhadkan \n Meri Jaan \n Meri mutu \nMeri Pooja",
-      "Please take my hand, come walk with me\nI will show you the way and let you see\nHow love and happiness will make you feel\nAnd make your life feel so unreal",
-      "I will hold you tight\nAll through the night\nAnd never let you out of my sight\nFor you belong to me\nFor all the world to see",
-    ],
-  ];
+const move = (x, y) => { seal.style.setProperty('--x', x + 'px'); seal.style.setProperty('--y', y + 'px'); seal.style.setProperty('--r', x / 4 - 8 + 'deg'); };
+drag(seal, { start: () => seal.classList.add('held'), move: ({ dx, dy }) => { const far = Math.hypot(dx, dy); if (far > 95) { seal.classList.remove('held'); open(); } else move(dx * .75, dy * .75); }, tap: open, end: () => { seal.classList.remove('held'); move(0, 0); } });
+seal.addEventListener('click', e => e.detail === 0 && open());
 
-  const randomIndex = Math.floor(Math.random() * poems.length);
-  const selectedPoem = poems[randomIndex];
-
-  document.getElementById("one").innerHTML = selectedPoem[0].replace(
-    /\n/g,
-    "<br>"
-  );
-  document.getElementById("two").innerHTML = selectedPoem[1].replace(
-    /\n/g,
-    "<br>"
-  );
-  document.getElementById("three").innerHTML = selectedPoem[2].replace(
-    /\n/g,
-    "<br>"
-  );
+function lay() {
+  papers.replaceChildren(...letters.map((l, i) => {
+    const p = el(`<button type="button" class="paper" style="--i:${i};--c:${tint[i % tint.length]};z-index:${i}">${esc(l.title)}${seen().includes(i) ? small : ''}</button>`);
+    drag(p, { move: ({ dy }) => p.style.setProperty('--pull', Math.min(0, dy) + 'px'), tap: () => read(i), end: ({ dy }) => { p.style.removeProperty('--pull'); if (dy < -60) read(i); } }); p.addEventListener('click', e => e.detail === 0 && read(i)); return p;
+  }));
 }
-
-//-> Function that resets the size of the notes.
-function recize_notes() {
-  for (let i = 0; i < notes.length; i++) {
-    if (notes[i].classList.contains("active")) {
-      notes[i].classList.remove("active");
-      gsap.set(notes[i], {
-        height: "30%",
-        clearProps: "all",
-      });
-    }
-  }
+function page(c, title, body, buttons) {
+  const d = el(`<dialog class="page" style="--c:${c}" aria-label="${esc(title)}"><h2>${esc(title)}</h2><div class="words" tabindex="0">${body}</div><div class="foot">${buttons.map((b, i) => `<button type="button" class="pill ${i < buttons.length - 1 ? 'soft' : ''}">${b}</button>`).join('')}</div></dialog>`);
+  document.body.append(d); d.addEventListener('close', () => d.remove()); d.addEventListener('click', e => e.target === d && d.close()); d.showModal(); fx('paper'); buzz(10); return d;
 }
-
-//-> Main function that enables all the notes.
-function notes_ready() {
-  gsap.to(".js-envelop-content", {
-    height: "110%",
-    duration: 0.5,
-  });
-
-  for (let i = 0; i < notes.length; i++) {
-    notes[i].addEventListener("click", function () {
-      if (mobile_media_query.matches) {
-        if (this.classList.contains("active")) {
-          this.classList.remove("active");
-          gsap.set(this, {
-            height: "30%",
-            clearProps: "all",
-          });
-        } else {
-          for (let i = 0; i < notes.length; i++) {
-            if (notes[i].classList.contains("active")) {
-              notes[i].classList.remove("active");
-              gsap.set(notes[i], {
-                height: "30%",
-                clearProps: "all",
-              });
-            }
-          }
-          this.classList.add("active");
-          gsap.set(this, {
-            height: 125 + 40 * i + "%",
-          });
-        }
-      } else if (tablet_media_query.matches) {
-        if (this.classList.contains("active")) {
-          this.classList.remove("active");
-          gsap.set(this, {
-            height: "30%",
-            clearProps: "all",
-          });
-        } else {
-          for (let i = 0; i < notes.length; i++) {
-            if (notes[i].classList.contains("active")) {
-              notes[i].classList.remove("active");
-              gsap.set(notes[i], {
-                height: "30%",
-                clearProps: "all",
-              });
-            }
-          }
-          this.classList.add("active");
-          gsap.set(this, {
-            height: 80 + 21 * i + "%",
-          });
-        }
-      } else {
-        if (this.classList.contains("active")) {
-          this.classList.remove("active");
-          gsap.set(this, {
-            height: "30%",
-            clearProps: "all",
-          });
-        } else {
-          for (let i = 0; i < notes.length; i++) {
-            if (notes[i].classList.contains("active")) {
-              notes[i].classList.remove("active");
-              gsap.set(notes[i], {
-                height: "30%",
-                clearProps: "all",
-              });
-            }
-          }
-          this.classList.add("active");
-          gsap.set(this, {
-            height: 70 + 20 * i + "%",
-          });
-        }
-      }
-    });
-  }
+function read(i) {
+  if ($('.page')) return; const l = letters[i]; let n = 0;
+  const d = page(tint[i % tint.length], l.title, l.text.split('\n').map(p => `<p>${p.split(' ').map(w => `<span style="--n:${n++}">${esc(w)}</span>`).join(' ')}</p>`).join(''), ['Write back', 'Fold it']);
+  $('.words', d).addEventListener('click', () => $$('.words span', d).forEach(s => (s.style.animation = 'none', s.style.opacity = 1))); const [w, f] = $$('.pill', d); f.focus(); f.onclick = () => d.close(); w.onclick = () => { d.close(); reply(); };
+  d.addEventListener('close', () => { fx('paper'); if (seen().includes(i)) return; set('seen', [...seen(), i]); lay(); play(seen().length + 3); if (seen().length === letters.length) { fx('win'); burst(innerWidth / 2, innerHeight / 2, ['#e0263f', '#ffb1c1', '#fff'], { heart: true, n: 50, spread: 1.5 }); msg.textContent = 'You read them all. Now I am shy.'; } });
 }
-
-//-> Function that set up the up paper of the envelope.
-function set_up_paper() {
-  var arr = [0, 0, 100, 0, 50, 61];
-  gsap.set(".js-up-paper", {
-    bottom: "97%",
-    rotation: 180,
-    zIndex: 200,
-    clipPath:
-      "polygon(" +
-      arr[0] +
-      "%" +
-      arr[1] +
-      "%," +
-      arr[2] +
-      "%" +
-      arr[3] +
-      "%," +
-      arr[4] +
-      "%" +
-      arr[5] +
-      "%)",
-    onComplete: notes_ready,
-  });
+function reply() {
+  const d = page('#fff8e6', 'Dear Arun,', '<label class="sr" for="back">Your letter</label><textarea id="back" maxlength="1200" placeholder="It stays on this phone until you send it."></textarea>', ['Keep it here', 'Send it']), t = $('textarea', d), [keep, send] = $$('.pill', d);
+  t.value = get('reply', ''); t.oninput = () => { set('reply', t.value); t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }; t.oninput(); t.focus(); keep.onclick = () => { d.close(); toast('Kept. Nobody else can read it.'); };
+  send.onclick = async () => { const text = t.value.trim(); if (!text) { t.focus(); return toast('Write one word first. Any word.'); } try { if (navigator.share) await navigator.share({ text: 'Dear Arun,\n' + text }); else { await navigator.clipboard.writeText('Dear Arun,\n' + text); toast('Copied. Paste it to him.'); } d.close(); fx('win'); } catch (e) { if (e.name !== 'AbortError') toast('Could not send. It is still saved here.'); } };
 }
-
-//-> Function that starts the up paper transition.
-function envelop_transition() {
-  gsap.to(".js-up-paper", {
-    bottom: "1%",
-    duration: 0.25,
-    onComplete: set_up_paper,
-  });
-  document
-    .querySelector(".js-up-paper")
-    .removeEventListener("click", envelop_transition);
-  document.querySelector(".js-up-paper").classList.remove("cursor");
-}
-
-//-> Function that allows cut the sticker.
-function sticker() {
-  gsap.set(".js-sticker", { width: "20%", left: "-80%" });
-  document.body.classList.remove("scissors");
-  document.querySelector(".js-sticker").removeEventListener("click", sticker);
-  document
-    .querySelector(".js-up-paper")
-    .addEventListener("click", envelop_transition);
-  document.querySelector(".js-up-paper").classList.add("cursor");
-}
-
-document.querySelector(".js-sticker").addEventListener("click", sticker);
-
-window.onresize = function (event) {
-  recize_notes();
-};
+lay();
