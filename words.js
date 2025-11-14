@@ -34,6 +34,26 @@ export const options = {
       "Blue rose",
       "Lift the glass and mend it",
       "https://pooooooooooju.vercel.app/"
+    ],
+    [
+      "The moon who came down",
+      "A pop-up book with one short story",
+      "https://poooooju.vercel.app/"
+    ],
+    [
+      "Move the papers",
+      "Notes on a fridge, and what is inside it",
+      "https://poooooooju.vercel.app/"
+    ],
+    [
+      "A field guide",
+      "Four beautiful things that lost to you",
+      "https://pooooooooju.vercel.app/"
+    ],
+    [
+      "Still",
+      "One star for every day since",
+      "https://suzarun.github.io/days/"
     ]
   ]
 };
