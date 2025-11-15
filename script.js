@@ -25,7 +25,7 @@ function page(c, title, body, buttons) {
 }
 function read(i) {
   if ($('.page')) return; const l = letters[i]; let n = 0;
-  const d = page(tint[i % tint.length], l.title, l.text.split('\n').map(p => `<p>${p.split(' ').map(w => `<span style="--n:${n++}">${esc(w)}</span>`).join(' ')}</p>`).join(''), ['Write back', 'Fold it']);
+  const d = page(tint[i % tint.length], l.title, l.text.split('\n').map(p => `<p>${p.split(' ').map(w => `<span style="--n:${n++}">${esc(w)}</span>`).join(' ')}</p>`).join('') + (l.photo ? `<img class="snap" src="assets/${l.photo}" alt="Pooju" width="720" height="720">` : ''), ['Write back', 'Fold it']);
   $('.words', d).addEventListener('click', () => $$('.words span', d).forEach(s => (s.style.animation = 'none', s.style.opacity = 1))); const [w, f] = $$('.pill', d); f.focus(); f.onclick = () => d.close(); w.onclick = () => { d.close(); reply(); };
   d.addEventListener('close', () => { fx('paper'); if (seen().includes(i)) return; set('seen', [...seen(), i]); lay(); play(seen().length + 3); if (seen().length === letters.length) { fx('win'); burst(innerWidth / 2, innerHeight / 2, ['#e0263f', '#ffb1c1', '#fff'], { heart: true, n: 50, spread: 1.5 }); msg.textContent = 'You read them all. Now I am shy.'; } });
 }
